@@ -21,7 +21,7 @@ export default function RootLayout({
       lang="en"
       className={`${GeistSans.variable} ${GeistSerif.variable} h-full antialiased font-sans`}
     >
-      <body className="relative flex min-h-full flex-col bg-zinc-100 scrollbar-none selection:bg-orange-100 selection:text-orange-950">
+      <body className="relative flex min-h-full flex-col bg-zinc-100 antialiased scrollbar-none selection:bg-orange-100 selection:text-orange-950">
         <Navbar />
         <div className="flex flex-1 flex-col w-full">{children}</div>
         <Footer />
