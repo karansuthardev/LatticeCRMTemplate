@@ -10,8 +10,6 @@ import {
   MicrophoneIcon,
   OmegaIcon,
   PlusIcon,
-  AutoApproveIcon,
-  FullAccessIcon,
 } from "../icons";
 
 const useIsomorphicLayoutEffect =
@@ -86,20 +84,14 @@ const LATTICE_MODELS: LatticeModel[] = [
 const DEPTH_STEPS = [
   { value: 1, label: "Quick" },
   { value: 2, label: "Standard" },
-  { value: 3, label: "Deep" },
-  { value: 4, label: "Deep Research" },
+  { value: 3, label: "Extended" },
+  { value: 4, label: "Maximum" },
 ];
 
 interface PermissionMode {
   id: "auto-approve" | "full-access";
   label: string;
   subtitle: string;
-  icon: React.ComponentType<{
-    width?: number | string;
-    height?: number | string;
-    className?: string;
-    strokeWidth?: number | string;
-  }>;
 }
 
 const PERMISSION_MODES: PermissionMode[] = [
@@ -108,14 +100,12 @@ const PERMISSION_MODES: PermissionMode[] = [
     label: "Auto-approve",
     subtitle:
       "Asks for confirmation before modifying records or sending communications.",
-    icon: AutoApproveIcon,
   },
   {
     id: "full-access",
     label: "Full access",
     subtitle:
       "Runs all CRM actions, data updates, and workflows without prompting.",
-    icon: FullAccessIcon,
   },
 ];
 
@@ -174,7 +164,7 @@ function HoverIndicator({
   layoutId = "model-hover-indicator",
   rounded = "rounded-lg",
   isActive = false,
-  bg = "bg-zinc-100",
+  bg = "bg-zinc-200/60",
 }: {
   layoutId?: string;
   rounded?: string;
@@ -213,26 +203,45 @@ export function QuickPromptsDropdown({
   // Store the exact pixel insets required to crop the full box down to the header pill
   const [cropInsets, setCropInsets] = useState({ top: 0, right: 0 });
 
+  const measure = () => {
+    if (!containerRef.current || !headerRef.current) return;
+    const container = containerRef.current;
+    const header = headerRef.current;
+
+    const containerRect = container.getBoundingClientRect();
+    const headerRect = header.getBoundingClientRect();
+
+    const leftPadding = Math.max(0, headerRect.left - containerRect.left);
+    const bottomPadding = Math.max(0, containerRect.bottom - headerRect.bottom);
+
+    // Exact top inset to crop down to the top of the header pill with matching top padding
+    const topInset = Math.max(
+      0,
+      headerRect.top - containerRect.top - bottomPadding,
+    );
+    // Exact right inset to crop in to the right of the header pill with matching right padding
+    const collapsedWidth = headerRect.width + leftPadding * 2;
+    const rightInset = Math.max(0, containerRect.width - collapsedWidth);
+
+    setCropInsets({
+      top: Math.round(topInset),
+      right: Math.round(rightInset),
+    });
+  };
+
   useIsomorphicLayoutEffect(() => {
-    const measure = () => {
-      if (!containerRef.current || !headerRef.current) return;
-      const fullRect = containerRef.current.getBoundingClientRect();
-      const headerRect = headerRef.current.getBoundingClientRect();
-
-      // Paddings: p-1 is 4px on each side (8px total)
-      const collapsedWidth = headerRect.width + 8;
-      const collapsedHeight = headerRect.height + 8;
-
-      setCropInsets({
-        right: Math.max(0, fullRect.width - collapsedWidth),
-        top: Math.max(0, fullRect.height - collapsedHeight),
-      });
-    };
-
     measure();
+    if (typeof document !== "undefined" && document.fonts) {
+      document.fonts.ready.then(measure);
+    }
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, []);
+
+  const handleToggle = () => {
+    measure();
+    setPromptsExpanded((prev) => !prev);
+  };
 
   const renderPromptItem = (prompt: string, index: number) => {
     const isHovered = hoveredPrompt === index;
@@ -242,7 +251,7 @@ export function QuickPromptsDropdown({
         type="button"
         onClick={() => onSelectPrompt(prompt)}
         onMouseEnter={() => setHoveredPrompt(index)}
-        className="group text-xxs relative flex w-full cursor-pointer items-center justify-between rounded-xl py-1.5 pr-2 pl-2.5 text-left font-normal text-zinc-500 transition-colors duration-150 ease-out select-none hover:text-zinc-800"
+        className="group text-xxs relative flex w-full cursor-pointer items-center justify-between rounded-xl py-1.5 pr-2 pl-2 text-left font-normal text-zinc-600 transition-colors duration-150 ease-out select-none hover:text-zinc-800"
       >
         {/* Unified Hover Container: moving indicator pill and enter icon together */}
         <AnimatePresence>
@@ -250,7 +259,7 @@ export function QuickPromptsDropdown({
             <motion.div
               layoutId="v2-quick-prompts-indicator"
               layout="position"
-              className="pointer-events-none absolute inset-0 flex items-center justify-end rounded-xl bg-zinc-100 pr-2"
+              className="pointer-events-none absolute inset-0 flex items-center justify-end rounded-xl bg-zinc-200/60 pr-2"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -260,11 +269,11 @@ export function QuickPromptsDropdown({
               }}
             >
               <EnterIcon
-                width={11}
-                height={11}
+                width={12}
+                height={12}
                 strokeWidth={1.5}
                 color="currentColor"
-                className="text-zinc-500"
+                className="text-zinc-600"
               />
             </motion.div>
           )}
@@ -291,10 +300,7 @@ export function QuickPromptsDropdown({
             y: 6,
             transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] },
           }}
-          className={cn(
-            "pointer-events-none absolute bottom-full left-0 z-20 mb-1.5 transition-[filter] duration-200",
-            promptsExpanded && "drop-shadow-md",
-          )}
+          className="pointer-events-none absolute bottom-full left-0 z-20 mb-1.5"
         >
           {/*
             Look closely at the geometry:
@@ -315,22 +321,12 @@ export function QuickPromptsDropdown({
               ease: [0.23, 1, 0.32, 1],
             }}
             className={cn(
-              "pointer-events-auto w-max rounded-2xl p-1 transition-colors duration-200 ease-out will-change-[clip-path]",
-              promptsExpanded
-                ? "border border-zinc-100 bg-zinc-50 shadow-md"
-                : "border border-transparent bg-transparent shadow-none",
+              "pointer-events-auto w-max rounded-2xl p-1 transition-colors duration-250 ease-out",
+              promptsExpanded ? "bg-zinc-100" : "bg-transparent",
             )}
           >
-            {/* Prompts list: Placed ABOVE the title Quick Prompts */}
-            <motion.div
-              initial={false}
-              animate={{
-                opacity: promptsExpanded ? 1 : 0,
-              }}
-              transition={{
-                duration: 0.25,
-                ease: [0.23, 1, 0.32, 1],
-              }}
+            {/* Prompts list: Placed ABOVE the title Quick Prompts. Stays in DOM so clipPath physically slices through on exit */}
+            <div
               onMouseLeave={() => setHoveredPrompt(null)}
               className={cn(
                 "flex w-max flex-col space-y-0.5 pb-0.5",
@@ -338,13 +334,13 @@ export function QuickPromptsDropdown({
               )}
             >
               {PRE_PROMPTS.map((prompt, idx) => renderPromptItem(prompt, idx))}
-            </motion.div>
+            </div>
 
             {/* Header: Fixed at bottom-left */}
             <div
               ref={headerRef}
               className="group flex w-max cursor-pointer items-center gap-1.5 px-2 py-1 select-none"
-              onClick={() => setPromptsExpanded(!promptsExpanded)}
+              onClick={handleToggle}
             >
               <span className="text-xxs font-normal whitespace-nowrap text-zinc-400 transition-colors duration-150 ease-out group-hover:text-zinc-800">
                 Quick prompts
@@ -418,7 +414,6 @@ export default function DashboardHomeView() {
   const currentPermission =
     PERMISSION_MODES.find((p) => p.id === selectedPermissionId) ||
     PERMISSION_MODES[0];
-  const CurrentPermissionIcon = currentPermission.icon;
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -472,7 +467,7 @@ export default function DashboardHomeView() {
   };
 
   return (
-    <div className="flex h-full w-full overflow-hidden bg-white text-zinc-800">
+    <div className="flex h-full w-full overflow-hidden bg-zinc-50 text-zinc-800">
       {/* Center Main Content Area: Relative container with NO scrollable surface */}
       <div className="relative flex h-full w-full flex-1 scrollbar-none flex-col items-center justify-center overflow-hidden px-6">
         {/* Centered Content: Greeting OR Active Conversation */}
@@ -492,7 +487,7 @@ export default function DashboardHomeView() {
               <button
                 type="button"
                 onClick={() => setMessages([])}
-                className="text-xxs cursor-pointer text-zinc-400 transition-[color,transform] duration-150 ease-out hover:text-zinc-700 active:scale-[0.97]"
+                className="text-xxs cursor-pointer text-zinc-400 transition-[color,transform] duration-150 ease-out hover:text-zinc-800 active:scale-[0.97]"
               >
                 Reset
               </button>
@@ -510,7 +505,7 @@ export default function DashboardHomeView() {
                     className={cn(
                       "max-w-[88%] rounded-2xl px-3.5 py-1.5 text-xs leading-relaxed",
                       m.sender === "user"
-                        ? "bg-zinc-900 font-normal text-white"
+                        ? "bg-zinc-900 font-normal text-zinc-50"
                         : "bg-zinc-100 font-normal text-zinc-800",
                     )}
                   >
@@ -533,9 +528,9 @@ export default function DashboardHomeView() {
             />
 
             {/* Stable Prompt Capsule: input and enter button stay rock-solid */}
-            <div className="w-full rounded-2xl bg-zinc-100 p-1.5">
+            <div className="w-full rounded-2xl bg-zinc-100 p-1">
               {/* Prompt Input Row */}
-              <div className="flex items-center justify-between gap-2 py-0.5 pr-0.5 pl-2">
+              <div className="flex items-center justify-between gap-2">
                 <input
                   type="text"
                   value={chatInput}
@@ -547,18 +542,18 @@ export default function DashboardHomeView() {
                     }
                   }}
                   placeholder="Ask Lattice about deals, pipeline risks, or schedule..."
-                  className="w-full bg-transparent text-xs font-normal text-zinc-800 placeholder:text-zinc-400 focus:outline-none"
+                  className="w-full bg-transparent pl-2 text-xs font-normal text-zinc-800 placeholder:text-zinc-400 focus:outline-none"
                 />
                 <div className="flex shrink-0 items-center gap-0.5">
                   <button
                     type="button"
-                    className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-400 transition-colors duration-150 ease-out hover:bg-zinc-200/60 hover:text-zinc-700"
+                    className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-400 transition-colors duration-150 ease-out hover:bg-zinc-200/60 hover:text-zinc-800"
                     title="Voice input"
                     aria-label="Voice input"
                   >
                     <MicrophoneIcon
-                      width={13}
-                      height={13}
+                      width={12}
+                      height={12}
                       strokeWidth={1.5}
                       color="currentColor"
                     />
@@ -582,7 +577,7 @@ export default function DashboardHomeView() {
             </div>
 
             {/* Prompt Footer Row: Add Button & Permission Mode on Left, Limit & Model Selector on Right */}
-            <div className="relative mt-1.5 flex items-center justify-between px-1">
+            <div className="relative mt-1.5 flex items-center justify-between px-2">
               {/* Left End: Add Icon Button & Permission Mode Selector */}
               <div
                 className="flex items-center gap-1"
@@ -590,33 +585,42 @@ export default function DashboardHomeView() {
               >
                 <button
                   type="button"
-                  className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-md text-zinc-400 transition-colors select-none hover:bg-zinc-100/60 hover:text-zinc-700"
+                  className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md text-zinc-400 transition-colors select-none hover:bg-zinc-200/60 hover:text-zinc-800"
                   title="Add attachment"
                   aria-label="Add attachment"
                 >
-                  <PlusIcon width={12} height={12} strokeWidth={2} />
+                  <PlusIcon
+                    width={12}
+                    height={12}
+                    strokeWidth={2}
+                    className="shrink-0"
+                  />
                 </button>
 
                 {/* Permission Mode Selector Toggle */}
-                <div className="relative">
+                <div className="relative flex items-center">
                   <button
                     type="button"
                     onClick={() => setPermissionDropdownOpen((prev) => !prev)}
-                    className="text-xxs inline-flex h-5 cursor-pointer items-center gap-1 rounded-md border-none bg-transparent px-1.5 font-medium text-zinc-500 transition-colors select-none hover:bg-zinc-100/60 hover:text-zinc-800"
+                    className={cn(
+                      "text-xxs flex h-5 cursor-pointer items-center gap-1 rounded-md border-none bg-transparent px-1.5 font-normal transition-colors select-none hover:bg-zinc-200/60",
+                      selectedPermissionId === "full-access"
+                        ? "text-red-500 hover:text-red-600"
+                        : "text-zinc-600 hover:text-zinc-800",
+                    )}
                   >
-                    <CurrentPermissionIcon
-                      width={11}
-                      height={11}
-                      strokeWidth={1.5}
-                      className="shrink-0 text-zinc-400"
-                    />
-                    <span>{currentPermission.label}</span>
+                    <span className="leading-none">
+                      {currentPermission.label}
+                    </span>
                     <ChevronDownIcon
                       width={10}
                       height={10}
                       strokeWidth={1.5}
                       className={cn(
-                        "text-zinc-400 transition-transform",
+                        "shrink-0 transition-transform",
+                        selectedPermissionId === "full-access"
+                          ? "text-red-400"
+                          : "text-zinc-400",
                         permissionDropdownOpen && "rotate-180",
                       )}
                     />
@@ -649,13 +653,12 @@ export default function DashboardHomeView() {
                           willChange: "transform, opacity",
                           transform: "translateZ(0)",
                         }}
-                        className="absolute bottom-full left-0 z-50 mb-1.5 w-60 origin-bottom-left rounded-2xl border border-zinc-200/80 bg-zinc-50 p-1.5 shadow-xl will-change-transform select-none"
+                        className="absolute bottom-full left-0 z-50 mb-1.5 w-60 origin-bottom-left rounded-2xl border border-zinc-200 bg-zinc-100 p-1.5 shadow-xl will-change-transform select-none"
                       >
                         <div className="space-y-1">
                           {PERMISSION_MODES.map((mode) => {
                             const isActive = selectedPermissionId === mode.id;
                             const isHovered = hoveredPermission === mode.id;
-                            const ModeIcon = mode.icon;
                             return (
                               <button
                                 key={mode.id}
@@ -674,7 +677,7 @@ export default function DashboardHomeView() {
                                 className={cn(
                                   "group text-xxs relative flex w-full cursor-pointer flex-col rounded-xl p-2 text-left transition-colors select-none",
                                   isActive
-                                    ? "bg-zinc-100"
+                                    ? "bg-zinc-200/60"
                                     : "hover:text-zinc-800",
                                 )}
                               >
@@ -684,27 +687,23 @@ export default function DashboardHomeView() {
                                       layoutId="v2-permission-hover-indicator"
                                       rounded="rounded-xl"
                                       isActive={isActive}
-                                      bg="bg-zinc-100"
+                                      bg="bg-zinc-200/60"
                                     />
                                   )}
                                 </AnimatePresence>
                                 <div className="relative z-10 flex w-full items-center justify-between">
-                                  <div className="flex items-center gap-1.5 font-medium text-zinc-800">
-                                    <ModeIcon
-                                      width={12}
-                                      height={12}
-                                      strokeWidth={1.5}
-                                      className="shrink-0 text-zinc-500"
-                                    />
-                                    <span>{mode.label}</span>
+                                  <div
+                                    className={cn(
+                                      "text-xxs font-medium",
+                                      mode.id === "full-access"
+                                        ? "text-red-500"
+                                        : "text-zinc-800",
+                                    )}
+                                  >
+                                    {mode.label}
                                   </div>
-                                  {isActive && (
-                                    <span className="text-xxs font-normal text-zinc-400">
-                                      Active
-                                    </span>
-                                  )}
                                 </div>
-                                <div className="relative z-10 mt-1 pl-4.5 leading-snug font-normal text-zinc-500">
+                                <div className="text-xxs relative z-10 mt-0.5 leading-snug font-normal text-zinc-600">
                                   {mode.subtitle}
                                 </div>
                               </button>
@@ -720,19 +719,19 @@ export default function DashboardHomeView() {
               {/* Right End: Grouped Model Selector & Limit Remaining */}
               <div className="flex items-center gap-1" ref={modelDropdownRef}>
                 {/* Model Selector Toggle */}
-                <div className="relative">
+                <div className="relative flex items-center">
                   <button
                     type="button"
                     onClick={() => setModelDropdownOpen(!modelDropdownOpen)}
-                    className="text-xxs inline-flex h-5 cursor-pointer items-center gap-1 rounded-md border-none bg-transparent px-1.5 font-medium text-zinc-500 transition-colors select-none hover:bg-zinc-100/60 hover:text-zinc-800"
+                    className="text-xxs flex h-5 cursor-pointer items-center gap-1 rounded-md border-none bg-transparent px-1.5 font-normal text-zinc-600 transition-colors select-none hover:bg-zinc-200/60 hover:text-zinc-800"
                   >
-                    <span>{currentModel.name}</span>
+                    <span className="leading-none">{currentModel.name}</span>
                     <ChevronDownIcon
                       width={10}
                       height={10}
                       strokeWidth={1.5}
                       className={cn(
-                        "text-zinc-400 transition-transform",
+                        "shrink-0 text-zinc-400 transition-transform",
                         modelDropdownOpen && "rotate-180",
                       )}
                     />
@@ -765,7 +764,7 @@ export default function DashboardHomeView() {
                           willChange: "transform, opacity",
                           transform: "translateZ(0)",
                         }}
-                        className="absolute right-0 bottom-full z-50 mb-1.5 w-48 origin-bottom-right rounded-2xl border border-zinc-200/80 bg-zinc-50 p-2 shadow-xl will-change-transform"
+                        className="absolute right-0 bottom-full z-50 mb-1.5 w-48 origin-bottom-right rounded-2xl border border-zinc-200 bg-zinc-100 p-2 shadow-xl will-change-transform"
                       >
                         <div className="space-y-0.5">
                           {LATTICE_MODELS.map((model) => {
@@ -775,7 +774,10 @@ export default function DashboardHomeView() {
                               <button
                                 key={model.id}
                                 type="button"
-                                onClick={() => setSelectedModelId(model.id)}
+                                onClick={() => {
+                                  setSelectedModelId(model.id);
+                                  setModelDropdownOpen(false);
+                                }}
                                 onMouseEnter={() => setHoveredModel(model.id)}
                                 onMouseLeave={() => {
                                   if (hoveredModel === model.id)
@@ -784,7 +786,7 @@ export default function DashboardHomeView() {
                                 className={cn(
                                   "group text-xxs relative flex w-full cursor-pointer items-center rounded-lg px-2.5 py-1 text-left transition-colors select-none",
                                   isActive
-                                    ? "bg-zinc-100"
+                                    ? "bg-zinc-200/60"
                                     : "hover:text-zinc-800",
                                 )}
                               >
@@ -794,7 +796,7 @@ export default function DashboardHomeView() {
                                       layoutId="v2-model-hover-indicator"
                                       rounded="rounded-lg"
                                       isActive={isActive}
-                                      bg="bg-zinc-100"
+                                      bg="bg-zinc-200/60"
                                     />
                                   )}
                                 </AnimatePresence>
@@ -803,7 +805,7 @@ export default function DashboardHomeView() {
                                     "relative z-10 flex items-center gap-1.5 font-normal whitespace-nowrap transition-colors duration-150",
                                     isActive
                                       ? "text-zinc-800"
-                                      : "text-zinc-700",
+                                      : "text-zinc-600",
                                   )}
                                 >
                                   <span>{model.name}</span>
@@ -830,7 +832,7 @@ export default function DashboardHomeView() {
                         </div>
 
                         {/* Full-width Divider */}
-                        <div className="-mx-2 my-1.5 border-t border-zinc-200/70" />
+                        <div className="-mx-2 my-1.5 border-t border-zinc-200" />
 
                         {/* Slider inside dropdown with selected depth value on left */}
                         <div className="flex flex-col gap-1.5 px-2.5 pb-0.5">
@@ -856,16 +858,16 @@ export default function DashboardHomeView() {
                 </div>
 
                 {/* Limit Remaining: placed after model selector (hovers with 400ms delay to show limits) */}
-                <div className="relative">
+                <div className="relative flex items-center">
                   <button
                     type="button"
                     onMouseEnter={handleUsageMouseEnter}
                     onMouseLeave={handleUsageMouseLeave}
                     onClick={() => setUsagePopupOpen((prev) => !prev)}
-                    className="text-xxs inline-flex h-5 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-zinc-500 transition-colors select-none hover:bg-zinc-100/60 hover:text-zinc-800"
+                    className="text-xxs flex h-5 cursor-pointer items-center gap-1.5 rounded-md px-1.5 font-normal text-zinc-600 transition-colors select-none hover:bg-zinc-200/60 hover:text-zinc-800"
                     aria-label="Usage limits"
                   >
-                    <span>56%</span>
+                    <span className="leading-none">56%</span>
                     <CircularProgress value={56} size={10} strokeWidth={1.5} />
                   </button>
 
@@ -887,7 +889,7 @@ export default function DashboardHomeView() {
                         }}
                         onMouseEnter={handleUsageMouseEnter}
                         onMouseLeave={handleUsageMouseLeave}
-                        className="absolute right-0 bottom-full z-50 mb-1.5 w-56 origin-bottom-right rounded-2xl border border-zinc-200/80 bg-zinc-50 p-3 shadow-xl will-change-transform select-none"
+                        className="absolute right-0 bottom-full z-50 mb-1.5 w-56 origin-bottom-right rounded-2xl border border-zinc-200 bg-zinc-100 p-3 shadow-xl will-change-transform select-none"
                       >
                         <div className="flex flex-col gap-2.5">
                           {/* 5hr Limit Item */}
@@ -901,7 +903,7 @@ export default function DashboardHomeView() {
                               </span>
                             </div>
                             {/* Micro linear progress bar */}
-                            <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-200/70">
+                            <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-200">
                               <div
                                 className="h-full rounded-full bg-emerald-500 transition-[width] duration-300 ease-out"
                                 style={{ width: "56%" }}
@@ -913,7 +915,7 @@ export default function DashboardHomeView() {
                           </div>
 
                           {/* Full-width Divider */}
-                          <div className="-mx-3 border-t border-zinc-200/70" />
+                          <div className="-mx-3 border-t border-zinc-200" />
 
                           {/* Weekly Limit Item */}
                           <div className="flex flex-col gap-1">
@@ -926,7 +928,7 @@ export default function DashboardHomeView() {
                               </span>
                             </div>
                             {/* Micro linear progress bar */}
-                            <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-200/70">
+                            <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-200">
                               <div
                                 className="h-full rounded-full bg-emerald-500 transition-[width] duration-300 ease-out"
                                 style={{ width: "82%" }}
@@ -952,7 +954,7 @@ export default function DashboardHomeView() {
         {/* Top: Running Agents */}
         <div>
           <div className="flex items-center justify-between border-b border-zinc-200/60 pb-2 select-none">
-            <span className="text-xs font-medium text-zinc-900">
+            <span className="text-xs font-medium text-zinc-800">
               Running Agents
             </span>
             <span className="text-xxs font-normal text-zinc-400">3 active</span>
@@ -987,7 +989,7 @@ export default function DashboardHomeView() {
                     )}
                   />
                 </div>
-                <p className="text-xxs mt-0.5 font-normal text-zinc-400">
+                <p className="text-xxs mt-0.5 font-normal text-zinc-600">
                   {agent.desc}
                 </p>
               </div>
@@ -998,7 +1000,7 @@ export default function DashboardHomeView() {
         {/* Bottom: Past Chats with Exact Sidebar Highlight Indicator */}
         <div className="border-t border-zinc-200/60 pt-4">
           <div className="flex items-center justify-between pb-2 select-none">
-            <span className="text-xs font-medium text-zinc-900">
+            <span className="text-xs font-medium text-zinc-800">
               Past Chats
             </span>
             <span className="text-xxs font-normal text-zinc-400">History</span>
@@ -1026,7 +1028,7 @@ export default function DashboardHomeView() {
                   className={cn(
                     "relative flex w-full cursor-pointer flex-col rounded-lg px-2 py-1.5 text-left transition-colors select-none",
                     isActive
-                      ? "bg-zinc-200 text-zinc-900"
+                      ? "bg-zinc-200/60 text-zinc-800"
                       : "text-zinc-600 hover:text-zinc-800",
                   )}
                 >
@@ -1043,8 +1045,8 @@ export default function DashboardHomeView() {
                     className={cn(
                       "text-xxs relative z-10 w-full truncate",
                       isActive
-                        ? "font-medium text-zinc-900"
-                        : "font-normal text-zinc-700",
+                        ? "font-medium text-zinc-800"
+                        : "font-normal text-zinc-800",
                     )}
                   >
                     {chat.title}

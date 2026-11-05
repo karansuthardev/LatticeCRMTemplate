@@ -172,7 +172,7 @@ export function Slider({
               }}
               className={cn(
                 "cursor-pointer transition-colors hover:text-zinc-800",
-                mark.value === value ? "text-zinc-900 font-medium" : "text-zinc-400 font-normal"
+                mark.value === value ? "text-zinc-800 font-medium" : "text-zinc-400 font-normal"
               )}
             >
               {mark.label}

@@ -40,7 +40,7 @@ function HoverIndicator({
   return (
     <motion.div
       layoutId="v2-sidebar-hover-indicator"
-      className={cn("absolute inset-0 bg-zinc-200 pointer-events-none", rounded)}
+      className={cn("absolute inset-0 bg-zinc-200/60 pointer-events-none", rounded)}
       initial={{ opacity: 0 }}
       animate={{ opacity: isActive ? 0 : 1 }}
       exit={{ opacity: 0 }}

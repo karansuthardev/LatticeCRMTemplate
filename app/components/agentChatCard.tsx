@@ -440,7 +440,7 @@ export default function AgentChatCard({ inView = true }: { inView?: boolean }) {
                 transition: { duration: 0.1, ease: easeOut },
               }}
               transition={{ duration: 0.15, ease: easeOut }}
-              className="absolute bottom-12 left-2 z-30 flex w-40 flex-col gap-0.5 rounded-xl border border-zinc-200 bg-zinc-50 p-1 shadow-xs"
+              className="absolute bottom-12 left-2 z-30 flex w-40 flex-col gap-0.5 rounded-xl border border-zinc-200 bg-zinc-100 p-1 shadow-xs"
             >
               {[
                 { label: "CRM Deal Records", icon: DatabaseIcon },
