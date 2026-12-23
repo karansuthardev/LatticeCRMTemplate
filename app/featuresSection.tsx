@@ -79,7 +79,7 @@ export function FeatureRow({
   className,
 }: FeatureRowProps) {
   const rowRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(rowRef, { amount: 0.75, once: true });
+  const isInView = useInView(rowRef, { amount: 0.35, once: true });
 
   const isCardLeft = cardPosition === "left";
 
@@ -94,19 +94,19 @@ export function FeatureRow({
       variants={textContainerVariants}
       initial="hidden"
       animate={isInView ? "visible" : "hidden"}
-      className="flex h-full w-full flex-col items-start justify-center gap-4 p-8 pb-8"
+      className="flex h-full w-full flex-col items-start justify-center gap-4 p-6 sm:p-8 lg:p-10"
     >
       <motion.p
         custom={textInitialX}
         variants={textItemVariants}
-        className="text-4xl font-medium text-zinc-800"
+        className="text-2xl font-medium tracking-tight text-balance text-zinc-800 sm:text-3xl lg:text-4xl"
       >
         {title}
       </motion.p>
       <motion.p
         custom={textInitialX}
         variants={textItemVariants}
-        className="text-md font-normal tracking-wide text-pretty text-zinc-600"
+        className="max-w-xl text-base font-normal leading-relaxed tracking-wide text-pretty text-zinc-600"
       >
         {description}
       </motion.p>
@@ -114,26 +114,32 @@ export function FeatureRow({
   );
 
   const cardBlock = (
-    <div className="relative h-full w-full bg-zinc-100">
+    <div className="relative min-h-[340px] w-full overflow-hidden bg-zinc-100 sm:min-h-[420px] lg:min-h-0 lg:h-full">
       <Image
-        alt="bg for card"
+        alt=""
+        aria-hidden="true"
         src="/background_image.webp"
         fill
-        className="absolute inset-0 h-full w-full shrink-0 object-cover"
+        sizes="(max-width: 1024px) 100vw, 50vw"
+        className="absolute inset-0 h-full w-full object-cover"
       />
       <motion.div
         custom={cardInitialX}
         variants={cardMotionVariants}
         initial="hidden"
         animate={isInView ? "visible" : "hidden"}
-        className={`absolute inset-0 m-auto flex h-110 ${cardWidth} items-center`}
+        className="absolute inset-0 flex items-center justify-center p-4 sm:p-6"
       >
-        {React.isValidElement(card)
-          ? React.cloneElement(
-              card as React.ReactElement<{ inView?: boolean }>,
-              { inView: isInView },
-            )
-          : card}
+        <div className="origin-center scale-[0.46] sm:scale-[0.62] md:scale-[0.85] lg:scale-[0.72] xl:scale-[0.92]">
+          <div className={cn("flex h-[440px] items-center", cardWidth)}>
+            {React.isValidElement(card)
+              ? React.cloneElement(
+                  card as React.ReactElement<{ inView?: boolean }>,
+                  { inView: isInView },
+                )
+              : card}
+          </div>
+        </div>
       </motion.div>
     </div>
   );
@@ -142,19 +148,19 @@ export function FeatureRow({
     <div
       ref={rowRef}
       className={cn(
-        "grid h-120 w-full grid-cols-2 grid-rows-1 divide-x divide-zinc-200 overflow-hidden",
+        "grid w-full grid-cols-1 overflow-hidden lg:h-[480px] lg:grid-cols-2 lg:grid-rows-1 lg:divide-x lg:divide-zinc-200",
         className,
       )}
     >
       {isCardLeft ? (
         <>
-          {cardBlock}
-          {textBlock}
+          <div className="order-2 lg:order-1 lg:h-full">{cardBlock}</div>
+          <div className="order-1 border-b border-zinc-200 lg:order-2 lg:h-full lg:border-b-0">{textBlock}</div>
         </>
       ) : (
         <>
-          {textBlock}
-          {cardBlock}
+          <div className="order-1 border-b border-zinc-200 lg:h-full lg:border-b-0">{textBlock}</div>
+          <div className="order-2 lg:h-full">{cardBlock}</div>
         </>
       )}
     </div>
@@ -173,7 +179,7 @@ const features: FeatureItem[] = [
     description:
       "Automatically organize records, fill missing information, and keep your data consistent.",
     card: <ContactsTableCard />,
-    cardWidth: "w-150",
+    cardWidth: "w-[600px]",
     cardPosition: "right",
   },
   {
@@ -181,15 +187,13 @@ const features: FeatureItem[] = [
     title: (
       <>
         Customer relations{" "}
-        <span className="inline-block text-zinc-700"> strengthen </span>
-        <br /> <span className="inline-block text-zinc-700">with better </span>{" "}
-        context.
+        <span className="text-zinc-700">strengthen with better</span> context.
       </>
     ),
     description:
       "Get instant customer summaries, complete interaction history, email recaps, and meeting insights.",
     card: <CustomerTableCard />,
-    cardWidth: "w-150",
+    cardWidth: "w-[600px]",
     cardPosition: "left",
   },
   {
@@ -197,15 +201,13 @@ const features: FeatureItem[] = [
     title: (
       <>
         Informed decisions{" "}
-        <span className="inline-block text-zinc-700"> are </span>
-        <br /> <span className="inline-block text-zinc-700">shaped by </span>{" "}
-        reliable data.
+        <span className="text-zinc-700">are shaped by</span> reliable data.
       </>
     ),
     description:
       "Keep customer records current with every interaction, preserving accurate context across your entire team.",
     card: <CustomerProfileCard />,
-    cardWidth: "w-140",
+    cardWidth: "w-[560px]",
     cardPosition: "right",
   },
   {
@@ -213,28 +215,25 @@ const features: FeatureItem[] = [
     title: (
       <>
         Decision clarity{" "}
-        <span className="inline-block text-zinc-700"> informed by </span>
-        <br /> <span className="inline-block text-zinc-700">intelligent </span>{" "}
-        insights.
+        <span className="text-zinc-700">informed by intelligent</span> insights.
       </>
     ),
     description:
       "Ask anything about your business and get answers grounded in your CRM data and customer context.",
     card: <AgentChatCard />,
-    cardWidth: "w-140",
+    cardWidth: "w-[560px]",
     cardPosition: "left",
   },
 ];
 
 export default function FeaturesSection() {
   return (
-    <div className=" flex w-full flex-col items-start justify-start">
-      <div className="mb-10 flex w-full flex-col items-center gap-2 mx-auto ">
-        <p className="text-5xl font-medium text-zinc-700">
-          Grow with {" "}
-          <span className="text-zinc-800">less to manage.</span>
+    <section id="features" className="flex w-full scroll-mt-20 flex-col items-start justify-start">
+      <div className="mx-auto mb-10 flex w-full max-w-3xl flex-col items-center gap-3 px-4 text-center sm:px-6">
+        <p className="text-3xl font-medium tracking-tight text-balance text-zinc-700 sm:text-4xl lg:text-5xl">
+          Grow with <span className="text-zinc-900">less to manage.</span>
         </p>
-        <p className="text-md text-lg font-normal text-zinc-500">
+        <p className="max-w-2xl text-base font-normal leading-relaxed text-pretty text-zinc-600 sm:text-lg">
           AI handles the busywork across your CRM, so your team can focus on
           customers, deals, and growth.
         </p>
@@ -252,6 +251,6 @@ export default function FeaturesSection() {
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 }

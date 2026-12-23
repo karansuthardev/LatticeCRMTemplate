@@ -552,29 +552,31 @@ export default function PipelineSection() {
   }, [updateConnectingLines]);
 
   return (
-    <section className="w-full border-b border-zinc-200">
-      {/* ── Section Header & Canvas Controls ──────────────────────── */}
-      <div className="mx-auto mb-10 flex w-fit flex-col gap-6 ">
-        <div className="flex flex-col items-center justify-between gap-px">
-          <h2 className="text-5xl font-medium tracking-tight leading-[1] text-zinc-700">
-            Pipeline<span className="font-medium text-zinc-800"> Intelligence.</span> 
-          </h2>
-          <p className="text-lg mt-4 text-center font-normal tracking-wide text-zinc-600 ">
-            Improve sales conversions with an intelligent pipeline that 
-            identifies bottlenecks and missed opportunities.
-          </p>
-        </div>
+    <section id="product" className="w-full scroll-mt-20 border-b border-zinc-200">
+      {/* Section header */}
+      <div className="mx-auto mb-10 flex w-full max-w-3xl flex-col items-center gap-4 px-4 text-center sm:px-6">
+        <h2 className="text-3xl font-medium tracking-tight text-balance text-zinc-700 sm:text-4xl lg:text-5xl">
+          Pipeline<span className="text-zinc-900"> Intelligence.</span>
+        </h2>
+        <p className="max-w-2xl text-base font-normal leading-relaxed tracking-wide text-pretty text-zinc-600 sm:text-lg">
+          Improve sales conversions with an intelligent pipeline that identifies
+          bottlenecks and missed opportunities.
+        </p>
       </div>
 
-      {/* ── Full Width Interactive Canvas Container (No window wrapper) ──── */}
+      {/* Interactive canvas */}
       <div className="relative w-full border-y border-zinc-200 bg-zinc-100/50">
-        {/* Subtle Canvas Info Strip */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center px-4 py-2 sm:hidden">
+          <span className="rounded-full border border-zinc-200 bg-zinc-100/90 px-3 py-1 text-[11px] text-zinc-600 shadow-sm backdrop-blur">
+            Drag sideways to explore the pipeline
+          </span>
+        </div>
 
         {/* Full width canvas surface */}
-        <div className="relative w-full scrollbar-none overflow-x-auto">
+        <div className="relative w-full overflow-x-auto overflow-y-hidden scrollbar-none">
           <div
             ref={canvasRef}
-            className="relative h-[720px] w-full min-w-[1240px] overflow-hidden bg-zinc-50/70 p-4 select-none"
+            className="relative h-[560px] w-full min-w-[1120px] overflow-hidden bg-zinc-50/70 p-4 select-none sm:h-[640px] lg:h-[720px] lg:min-w-[1240px]"
             style={{
               backgroundImage: `radial-gradient(var(--color-zinc-300) 1px, transparent 1px)`,
               backgroundSize: "20px 20px",
@@ -816,11 +818,11 @@ export default function PipelineSection() {
             </motion.div>
           </div>
 
-          {/* ── Static Bottom-Left Stage Intelligence Details Card ────────── */}
-          <div className="pointer-events-none absolute bottom-4 left-4 z-40 w-160 max-w-[calc(100%-32px)]">
-            <div className="pointer-events-auto overflow-hidden rounded-2xl border border-zinc-200/90 bg-zinc-100 shadow-xl backdrop-blur-md">
+          {/* Stage details panel */}
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 z-40 max-h-[56%] sm:inset-x-auto sm:bottom-4 sm:left-4 sm:max-h-none sm:w-[min(40rem,calc(100%-2rem))]">
+            <div className="pointer-events-auto flex max-h-full flex-col overflow-hidden rounded-2xl border border-zinc-200/90 bg-zinc-100/95 shadow-xl backdrop-blur-md">
               {/* Header with Stage Tab Switcher */}
-              <div className="flex items-center gap-1 border-b border-zinc-200 bg-zinc-100/90 p-2 overflow-x-auto scrollbar-none">
+              <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-zinc-200 bg-zinc-100/90 p-2 scrollbar-none">
                 {STAGES.map((stage) => {
                   const isTabSelected = selectedStageId === stage.id;
                   return (
@@ -856,7 +858,7 @@ export default function PipelineSection() {
               </div>
 
               {/* Body: Split into 2 columns - Left: Stats, Right: AI root cause & recommended solution */}
-              <div className="p-4 text-xs">
+              <div className="overflow-y-auto p-4 text-xs">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {/* Left Column: Stats */}
                   <div className="flex flex-col gap-2">

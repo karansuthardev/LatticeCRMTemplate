@@ -17,24 +17,24 @@ export default function MetricsSection() {
     return () => clearInterval(interval);
   }, []);
   return (
-    <section className="w-full border-b border-zinc-200">
-      {/* ── Section Header ────────────────────────────────────────────── */}
-      <div className="mx-auto mb-12 flex w-fit flex-col items-center gap-4 text-center">
-        <h2 className="text-5xl font-medium tracking-tight text-zinc-700">
-          Scale <span className="text-zinc-800">Confidently.</span>
+    <section id="metrics" className="w-full border-b border-zinc-200">
+      {/* Section header */}
+      <div className="mx-auto mb-10 flex w-full max-w-3xl flex-col items-center gap-4 px-4 text-center sm:px-6 sm:mb-12">
+        <h2 className="text-3xl font-medium tracking-tight text-balance text-zinc-700 sm:text-4xl lg:text-5xl">
+          Scale <span className="text-zinc-900">Confidently.</span>
         </h2>
-        <p className=" text-center text-lg font-normal tracking-wide text-zinc-600">
+        <p className="max-w-2xl text-base font-normal leading-relaxed tracking-wide text-pretty text-zinc-600 sm:text-lg">
           Enterprise infrastructure engineered to support mission-critical sales operations with zero compromise.
         </p>
       </div>
 
-      {/* ── Two Column Grid with Hard Dividers ────────────────────────── */}
+      {/* Two-column grid */}
       <div className="relative w-full overflow-hidden border-y border-zinc-200 bg-zinc-100">
         {/* Continuous background image behind the entire grid */}
         <div className="pointer-events-none absolute inset-0 z-0">
           <Image
             src="/background_image.webp"
-            alt="Background pattern"
+            alt="" aria-hidden="true"
             fill
             className="object-cover"
           />
@@ -50,7 +50,7 @@ export default function MetricsSection() {
                 <span className="text-sm font-normal text-zinc-600 transition-colors duration-300 group-hover:text-zinc-50">
                   Workflow Executions
                 </span>
-                <span className="mt-2 text-4xl font-medium tracking-tight text-zinc-800 transition-colors duration-300 group-hover:text-zinc-50">
+                <span className="mt-2 text-3xl font-medium tracking-tight text-zinc-800 transition-colors duration-300 group-hover:text-zinc-50 sm:text-4xl">
                   1.7M+
                 </span>
               </div>
@@ -60,7 +60,7 @@ export default function MetricsSection() {
                 <span className="text-sm font-normal text-zinc-600 transition-colors duration-300 group-hover:text-zinc-50">
                   Customer Records Managed
                 </span>
-                <span className="mt-2 text-4xl font-medium tracking-tight text-zinc-800 transition-colors duration-300 group-hover:text-zinc-50">
+                <span className="mt-2 text-3xl font-medium tracking-tight text-zinc-800 transition-colors duration-300 group-hover:text-zinc-50 sm:text-4xl">
                   8.6M+
                 </span>
               </div>
@@ -76,7 +76,7 @@ export default function MetricsSection() {
                 <SlotNumber
                   value={apiRequests.toLocaleString()}
                   rowHeight={40}
-                  className="mt-2 text-4xl font-medium tracking-tight text-zinc-800 tabular-nums transition-colors duration-300 group-hover:text-zinc-50"
+                  className="mt-2 text-3xl font-medium tracking-tight text-zinc-800 tabular-nums transition-colors duration-300 group-hover:text-zinc-50 sm:text-4xl"
                 />
               </div>
 
@@ -85,7 +85,7 @@ export default function MetricsSection() {
                 <span className="text-sm font-normal text-zinc-600 transition-colors duration-300 group-hover:text-zinc-50">
                   Active Users
                 </span>
-                <span className="mt-2 text-4xl font-medium tracking-tight text-zinc-800 transition-colors duration-300 group-hover:text-zinc-50">
+                <span className="mt-2 text-3xl font-medium tracking-tight text-zinc-800 transition-colors duration-300 group-hover:text-zinc-50 sm:text-4xl">
                   12,840
                 </span>
               </div>
@@ -104,13 +104,13 @@ export default function MetricsSection() {
 
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                  <span className="mt-2 text-4xl font-medium tracking-tight text-zinc-800 transition-colors duration-300 group-hover:text-zinc-50">
+                  <span className="mt-2 text-3xl font-medium tracking-tight text-zinc-800 transition-colors duration-300 group-hover:text-zinc-50 sm:text-4xl">
                     99.6%
                   </span>
                 </div>
 
                 {/* Status indicator bars */}
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1 sm:flex-nowrap">
                   {Array.from({ length: 50 }).map((_, i) => {
                     const color =
                       i === 14
@@ -145,3 +145,5 @@ export default function MetricsSection() {
     </section>
   );
 }
+
+

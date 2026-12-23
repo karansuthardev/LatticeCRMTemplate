@@ -34,7 +34,7 @@ const TESTIMONIALS: TestimonialItem[] = [
     company: "Vance Systems",
     image: "/marcus_vance.jpg",
     quote:
-      "Lattice has taken a lot of the friction out of our sales process. We spend less time chasing updates, piecing together customer history, and figuring out what needs attention. Our team can focus on selling, follow-ups happen faster, and we’ve seen a noticeable improvement in pipeline velocity.",
+      "Lattice has taken a lot of the friction out of our sales process. We spend less time chasing updates, piecing together customer history, and figuring out what needs attention. Our team can focus on selling, follow-ups happen faster, and we've seen a noticeable improvement in pipeline velocity.",
     conversionRate: {
       value: "42.8%",
       change: "+14.6%",
@@ -126,19 +126,16 @@ const TESTIMONIALS: TestimonialItem[] = [
 
 export default function TestimonialSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
   const [timerKey, setTimerKey] = useState(0);
 
   const current = TESTIMONIALS[currentIndex];
 
   const handlePrev = () => {
-    setDirection(-1);
     setCurrentIndex((prev) => (prev === 0 ? TESTIMONIALS.length - 1 : prev - 1));
     setTimerKey((k) => k + 1); // Reset timer on manual click
   };
 
   const handleNext = () => {
-    setDirection(1);
     setCurrentIndex((prev) => (prev === TESTIMONIALS.length - 1 ? 0 : prev + 1));
     setTimerKey((k) => k + 1); // Reset timer on manual click
   };
@@ -146,8 +143,7 @@ export default function TestimonialSection() {
   // Auto-scroll effect: advances to next testimonial every 6 seconds
   useEffect(() => {
     const timer = setInterval(() => {
-      setDirection(1);
-      setCurrentIndex((prev) => (prev + 1) % TESTIMONIALS.length);
+        setCurrentIndex((prev) => (prev + 1) % TESTIMONIALS.length);
       setTimerKey((k) => k + 1);
     }, AUTO_SCROLL_DURATION);
 
@@ -156,17 +152,17 @@ export default function TestimonialSection() {
 
   return (
     <section className="w-full border-b border-zinc-200 bg-zinc-100">
-      {/* ── Section Header ────────────────────────────────────────────── */}
-      <div className="mx-auto mb-12 flex w-fit flex-col items-center gap-4 text-center">
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-zinc-700 text-pretty">
-          Real impact on <span className="text-zinc-800">real businesses.</span>
+      {/* Section header */}
+      <div className="mx-auto mb-10 flex w-full max-w-3xl flex-col items-center gap-4 px-4 text-center sm:mb-12 sm:px-6">
+        <h2 className="text-3xl font-medium tracking-tight text-balance text-zinc-700 sm:text-4xl lg:text-5xl">
+          Real impact on <span className="text-zinc-900">real businesses.</span>
         </h2>
       </div>
 
       <div className="relative w-full border-t border-zinc-200">
-        <div className="grid w-full grid-cols-1 sm:h-[440px] lg:h-[440px] lg:grid-cols-12 lg:divide-x lg:divide-zinc-200">
+        <div className="grid w-full grid-cols-1 lg:h-[440px] lg:grid-cols-12 lg:divide-x lg:divide-zinc-200">
           
-          {/* ── First Column: Image (B&W default, color on hover, smooth cross-fade) ─── */}
+          {/* "€"€ First Column: Image (B&W default, color on hover, smooth cross-fade) "€"€"€ */}
           <div className="group/img relative hidden lg:flex h-[320px] sm:h-[380px] lg:h-full w-full items-center justify-center overflow-hidden bg-zinc-200 lg:col-span-3 cursor-pointer">
             <AnimatePresence initial={false}>
               <motion.div
@@ -189,7 +185,7 @@ export default function TestimonialSection() {
             </AnimatePresence>
           </div>
 
-          {/* ── Second Column: Testimonial & Person Info ────────────── */}
+          {/* "€"€ Second Column: Testimonial & Person Info "€"€"€"€"€"€"€"€"€"€"€"€"€"€ */}
           <div className="flex h-full flex-col justify-between p-8 sm:p-0 sm:pt-10 lg:p-10 lg:col-span-6 overflow-hidden">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -201,8 +197,8 @@ export default function TestimonialSection() {
                 className="flex h-full flex-col justify-between gap-6 sm:gap-0 lg:gap-6"
               >
                 {/* Quote */}
-                <blockquote className="min-h-[190px] sm:min-h-0 sm:flex-1 sm:px-10 sm:pb-6 lg:p-0 text-lg sm:text-xl font-normal leading-relaxed text-zinc-800 text-pretty line-clamp-8 sm:line-clamp-none">
-                  “{current.quote}”
+                <blockquote className="min-h-[180px] text-base font-normal leading-relaxed text-pretty text-zinc-800 sm:min-h-0 sm:flex-1 sm:px-10 sm:pb-6 sm:text-xl lg:p-0">
+                  &ldquo;{current.quote}&rdquo;
                 </blockquote>
 
                 {/* Mobile Metrics Row */}
@@ -260,6 +256,36 @@ export default function TestimonialSection() {
                     </div>
                   </div>
 
+                  {/* Mobile Arrow Controls */}
+                  <div className="grid shrink-0 grid-cols-2 divide-x divide-zinc-200 border-l border-zinc-200 self-stretch sm:hidden">
+                    <button
+                      type="button"
+                      onClick={handlePrev}
+                      aria-label="Previous testimonial"
+                      className="group flex h-full min-h-11 w-11 items-center justify-center bg-zinc-100 transition-colors hover:bg-zinc-200/70 active:bg-zinc-200 cursor-pointer"
+                    >
+                      <ArrowLeftIcon
+                        width={18}
+                        height={18}
+                        strokeWidth={1.5}
+                        className="text-zinc-600 transition-transform duration-100 ease-out group-hover:-translate-x-0.5 group-hover:text-zinc-900 active:scale-95"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNext}
+                      aria-label="Next testimonial"
+                      className="group flex h-full min-h-11 w-11 items-center justify-center bg-zinc-100 transition-colors hover:bg-zinc-200/70 active:bg-zinc-200 cursor-pointer"
+                    >
+                      <ArrowRightIcon
+                        width={18}
+                        height={18}
+                        strokeWidth={1.5}
+                        className="text-zinc-600 transition-transform duration-100 ease-out group-hover:translate-x-0.5 group-hover:text-zinc-900 active:scale-95"
+                      />
+                    </button>
+                  </div>
+
                   {/* Tablet Arrow Controls - Square buttons filling full height */}
                   <div className="hidden sm:grid lg:hidden grid-cols-2 divide-x divide-zinc-200 border-l border-zinc-200 self-stretch shrink-0">
                     <button
@@ -307,7 +333,7 @@ export default function TestimonialSection() {
             </AnimatePresence>
           </div>
 
-          {/* ── Third Column: Three Rows (2 Metrics + Controls) ──────── */}
+          {/* "€"€ Third Column: Three Rows (2 Metrics + Controls) "€"€"€"€"€"€"€"€ */}
           <div className="hidden lg:grid h-full grid-rows-3 divide-y divide-zinc-200 lg:col-span-3">
             
             {/* Row 1: Conversion Rate Metric */}
@@ -436,3 +462,5 @@ export default function TestimonialSection() {
     </section>
   );
 }
+
+

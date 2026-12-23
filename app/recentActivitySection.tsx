@@ -139,14 +139,14 @@ export default function RecentActivitySection() {
 
   return (
     <section className="w-full bg-zinc-100">
-      {/* ── Centered Section Title ── */}
-      <div className="mb-8 flex w-full flex-col items-center justify-center text-center px-4">
-        <h2 className="text-4xl font-medium tracking-tight text-zinc-700 sm:text-5xl">
-          Recent <span className="text-zinc-800">Activity.</span>
+      {/* Section header */}
+      <div className="mx-auto mb-8 flex w-full max-w-3xl flex-col items-center justify-center px-4 text-center sm:px-6">
+        <h2 className="text-3xl font-medium tracking-tight text-balance text-zinc-700 sm:text-4xl lg:text-5xl">
+          Recent <span className="text-zinc-900">Activity.</span>
         </h2>
       </div>
 
-      {/* ── Scrollable Cards with Animated Edge Masks ── */}
+      {/* Scrollable cards with edge masks */}
       <div className="relative w-full border-y border-zinc-200 bg-zinc-100 overflow-hidden">
         {/* Left Mask Overlay (Scale-X + Fade-In from left edge) */}
         <div
@@ -174,10 +174,7 @@ export default function RecentActivitySection() {
           {ACTIVITIES.map((activity) => (
             <div
               key={activity.id}
-              className={cn(
-                "group flex h-[380px] w-[320px] sm:w-[360px] shrink-0 flex-col justify-between p-6 sm:p-8 lg:p-10 transition-colors duration-150 hover:bg-zinc-200/50 cursor-pointer",
-                snapAlign === "end" ? "snap-end" : "snap-start",
-              )}
+              className={cn("group flex min-h-[320px] w-[280px] shrink-0 flex-col justify-between p-6 transition-colors duration-150 hover:bg-zinc-200/50 cursor-pointer sm:min-h-[360px] sm:w-[340px] sm:p-8 lg:min-h-[380px] lg:w-[360px] lg:p-10", snapAlign === "end" ? "snap-end" : "snap-start")}
             >
               <div className="flex flex-col gap-3">
                 <h3 className="text-xl font-medium tracking-tight text-zinc-800 transition-colors duration-200 group-hover:text-zinc-950 sm:text-2xl text-pretty">
@@ -200,3 +197,4 @@ export default function RecentActivitySection() {
     </section>
   );
 }
+

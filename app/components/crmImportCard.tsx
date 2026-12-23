@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { CursorIcon, FolderIcon, CheckIcon } from "../icons";
 
-// ── CRM Brand Definitions ───────────────────────────────────────────────────
+// -- CRM Brand Definitions --------------------------------------------------”€
 
 export interface CrmBrand {
   id: string;
@@ -278,15 +278,15 @@ export default function CrmImportCard() {
       ref={containerRef}
       className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-zinc-100 p-6 select-none"
     >
-      {/* ── Card Header ────────────────────────────────────────────────── */}
+      {/* Card header */}
       <div className="flex shrink-0 items-center justify-between">
         <h3 className="text-lg font-medium text-zinc-800">
           Switch to Lattice, hassle-free.
         </h3>
       </div>
 
-      {/* ── Main Showcase Area ─────────────────────────────────────────── */}
-      <div className="relative mt-4 flex flex-1 flex-col justify-between gap-4">
+      {/* -- Main Showcase Area ------------------------------------------”€ */}
+      <div className="relative mt-4 flex flex-1 flex-col justify-between gap-4 overflow-hidden">
         {/* 1. Carousel Track with Pre-decided Target & Ease-Out Scroll */}
         <div
           ref={carouselRef}
@@ -538,7 +538,7 @@ export default function CrmImportCard() {
                         transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] },
                       },
                     }}
-                    className="relative h-1.5 w-52 overflow-hidden rounded-full bg-zinc-100"
+                    className="relative h-1.5 w-full max-w-52 overflow-hidden rounded-full bg-zinc-100"
                   >
                     <motion.div
                       className="h-full rounded-full bg-zinc-800"
@@ -670,3 +670,4 @@ export default function CrmImportCard() {
     </div>
   );
 }
+

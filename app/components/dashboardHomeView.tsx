@@ -199,9 +199,13 @@ export function QuickPromptsDropdown({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
+  const isInitialMount = useRef<boolean>(true);
 
   // Store the exact pixel insets required to crop the full box down to the header pill
-  const [cropInsets, setCropInsets] = useState({ top: 0, right: 0 });
+  const [cropInsets, setCropInsets] = useState<{
+    top: number;
+    right: number;
+  } | null>(null);
 
   const measure = () => {
     if (!containerRef.current || !headerRef.current) return;
@@ -234,11 +238,18 @@ export function QuickPromptsDropdown({
     if (typeof document !== "undefined" && document.fonts) {
       document.fonts.ready.then(measure);
     }
+    const timer = setTimeout(() => {
+      isInitialMount.current = false;
+    }, 60);
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("resize", measure);
+    };
   }, []);
 
   const handleToggle = () => {
+    isInitialMount.current = false;
     measure();
     setPromptsExpanded((prev) => !prev);
   };
@@ -314,11 +325,20 @@ export function QuickPromptsDropdown({
             animate={{
               clipPath: promptsExpanded
                 ? "inset(0px 0px 0px 0px round 16px)"
-                : `inset(${cropInsets.top}px ${cropInsets.right}px 0px 0px round 16px)`,
+                : cropInsets
+                  ? `inset(${cropInsets.top}px ${cropInsets.right}px 0px 0px round 16px)`
+                  : "inset(100% 100% 0px 0px round 16px)",
             }}
-            transition={{
-              duration: 0.25,
-              ease: [0.23, 1, 0.32, 1],
+            transition={
+              isInitialMount.current
+                ? { duration: 0 }
+                : {
+                    duration: 0.25,
+                    ease: [0.23, 1, 0.32, 1],
+                  }
+            }
+            style={{
+              opacity: cropInsets ? 1 : 0,
             }}
             className={cn(
               "pointer-events-auto w-max rounded-2xl p-1 transition-colors duration-250 ease-out",
@@ -347,8 +367,13 @@ export function QuickPromptsDropdown({
               </span>
               <div className="pointer-events-none flex shrink-0 items-center justify-center p-0.5 text-zinc-400 transition-colors duration-150 ease-out group-hover:text-zinc-800">
                 <motion.div
+                  initial={false}
                   animate={{ rotate: promptsExpanded ? 180 : 0 }}
-                  transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+                  transition={
+                    isInitialMount.current
+                      ? { duration: 0 }
+                      : { duration: 0.25, ease: [0.23, 1, 0.32, 1] }
+                  }
                 >
                   <ChevronDownIcon width={12} height={12} strokeWidth={1.5} />
                 </motion.div>

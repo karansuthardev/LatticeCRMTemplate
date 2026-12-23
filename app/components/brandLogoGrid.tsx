@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion, type Transition } from "motion/react";
+import { cn } from "../utility/cn";
 
 // 8 active slots across 2 rows (Row 1: 3 slots, Row 2: 5 slots) cycling all 15 brands
 const row1Sequences = [
@@ -54,6 +55,55 @@ function getSlotAnimation(slotIndex: number, numSlots = 3) {
   return { opacity, y, scale, filter, times };
 }
 
+type LogoSequence = Array<() => React.JSX.Element>;
+
+function LogoSlot({
+  sequence,
+  delay,
+  transition,
+  className,
+}: {
+  sequence: LogoSequence;
+  delay: number;
+  transition: Transition;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "group relative flex w-full min-w-0 items-center justify-center overflow-hidden",
+        className,
+      )}
+    >
+      {sequence.map((LogoComponent, slotIndex) => {
+        const anim = getSlotAnimation(slotIndex, sequence.length);
+
+        return (
+          <motion.div
+            key={slotIndex}
+            animate={{
+              opacity: anim.opacity,
+              y: anim.y,
+              scale: anim.scale,
+              filter: anim.filter,
+            }}
+            transition={{
+              ...transition,
+              times: anim.times,
+              delay,
+            }}
+            className="absolute inset-0 m-auto h-fit w-fit max-w-full px-2 opacity-0"
+          >
+            <div className="origin-center scale-[0.72] opacity-70 grayscale transition-[opacity,filter,transform] duration-300 group-hover:opacity-100 group-hover:grayscale-0 sm:scale-[0.85] lg:scale-100">
+              <LogoComponent />
+            </div>
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function BrandLogoGrid() {
   const transition: Transition = {
     duration: 20,
@@ -64,84 +114,55 @@ export default function BrandLogoGrid() {
   // Row-by-row cascade: Row 1 finishes its stagger first, then Row 2 starts sequentially
   const STAGGER_STEP = 0.45;
   const ROW1_TOTAL_SLOTS = 3;
+  const allSequences = [...row1Sequences, ...row2Sequences];
 
   return (
-    <div className="flex w-full flex-col divide-y divide-zinc-200 border-b border-zinc-200">
-      {/* ── Row 1: "Trusted by 40+ brands." (Cols 1-2) + 3 Logo Slots (Cols 3-5) ── */}
-      <div className="grid w-full grid-cols-5 divide-x divide-zinc-200">
-        <div className="col-span-2 flex h-20 items-center justify-center px-6 bg-zinc-100 text-center">
-          <p className="text-base text-zinc-800">
-            Trusted by 40+ brands.
-          </p>
+    <div className="flex w-full flex-col border-b border-zinc-200">
+      <div className="flex h-14 items-center justify-center border-b border-zinc-200 bg-zinc-100 px-6 text-center sm:h-16 lg:hidden">
+        <p className="text-sm font-medium text-zinc-700 sm:text-base">
+          Trusted by 40+ brands.
+        </p>
+      </div>
+
+      {/* Desktop row 1 */}
+      <div className="hidden w-full grid-cols-5 divide-x divide-zinc-200 border-b border-zinc-200 lg:grid">
+        <div className="col-span-2 flex h-20 items-center justify-center bg-zinc-100 px-6 text-center">
+          <p className="text-base text-zinc-800">Trusted by 40+ brands.</p>
         </div>
-
         {row1Sequences.map((sequence, colIndex) => (
-          <div
+          <LogoSlot
             key={`row1-${colIndex}`}
-            className="group relative col-span-1 flex h-20 w-full items-center justify-center overflow-hidden cursor-pointer"
-          >
-            {sequence.map((LogoComponent, slotIndex) => {
-              const anim = getSlotAnimation(slotIndex, sequence.length);
-
-              return (
-                <motion.div
-                  key={slotIndex}
-                  animate={{
-                    opacity: anim.opacity,
-                    y: anim.y,
-                    scale: anim.scale,
-                    filter: anim.filter,
-                  }}
-                  transition={{
-                    ...transition,
-                    times: anim.times,
-                    delay: colIndex * STAGGER_STEP,
-                  }}
-                  className="absolute inset-0 m-auto h-fit w-fit opacity-0"
-                >
-                  <div className="grayscale opacity-70 transition-all duration-300 group-hover:grayscale-0 group-hover:opacity-100">
-                    <LogoComponent />
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
+            sequence={sequence}
+            delay={colIndex * STAGGER_STEP}
+            transition={transition}
+            className="col-span-1 h-20"
+          />
         ))}
       </div>
 
-      {/* ── Row 2: 5 Logo Slots (Starts only after Row 1 finishes) ── */}
-      <div className="grid w-full grid-cols-5 divide-x divide-zinc-200">
+      {/* Desktop row 2 */}
+      <div className="hidden w-full grid-cols-5 divide-x divide-zinc-200 lg:grid">
         {row2Sequences.map((sequence, colIndex) => (
-          <div
+          <LogoSlot
             key={`row2-${colIndex}`}
-            className="group relative col-span-1 flex h-20 w-full items-center justify-center overflow-hidden cursor-pointer"
-          >
-            {sequence.map((LogoComponent, slotIndex) => {
-              const anim = getSlotAnimation(slotIndex, sequence.length);
+            sequence={sequence}
+            delay={ROW1_TOTAL_SLOTS * STAGGER_STEP + colIndex * STAGGER_STEP}
+            transition={transition}
+            className="col-span-1 h-20"
+          />
+        ))}
+      </div>
 
-              return (
-                <motion.div
-                  key={slotIndex}
-                  animate={{
-                    opacity: anim.opacity,
-                    y: anim.y,
-                    scale: anim.scale,
-                    filter: anim.filter,
-                  }}
-                  transition={{
-                    ...transition,
-                    times: anim.times,
-                    delay: ROW1_TOTAL_SLOTS * STAGGER_STEP + colIndex * STAGGER_STEP,
-                  }}
-                  className="absolute inset-0 m-auto h-fit w-fit opacity-0"
-                >
-                  <div className="grayscale opacity-70 transition-all duration-300 group-hover:grayscale-0 group-hover:opacity-100">
-                    <LogoComponent />
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
+      {/* Mobile/tablet grid */}
+      <div className="grid grid-cols-2 divide-x divide-y divide-zinc-200 border-zinc-200 sm:grid-cols-4 lg:hidden">
+        {allSequences.map((sequence, colIndex) => (
+          <LogoSlot
+            key={`all-${colIndex}`}
+            sequence={sequence}
+            delay={colIndex * STAGGER_STEP}
+            transition={transition}
+            className="h-16 sm:h-20"
+          />
         ))}
       </div>
     </div>
